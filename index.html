@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypePulse - 極速打字速度測試</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: JetBrains Mono (英文等寬) & Noto Sans TC (繁體中文) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        mono: ['"JetBrains Mono"', '"Noto Sans TC"', 'monospace'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        // 自訂 Monkeytype 風格色票
+                        darkBg: '#1e1e24',
+                        darkCard: '#282830',
+                        darkSub: '#646669',
+                        darkText: '#d1d0c5',
+                        accent: '#e2b714', // 經典琥珀黃
+                        lightBg: '#f4f4f6',
+                        lightCard: '#ffffff',
+                        lightSub: '#9ca3af',
+                        lightText: '#1f2937',
+                        lightAccent: '#d97706',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂滾動條與基礎過渡動畫 */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* 平滑游標樣式 */
+        #caret {
+            position: absolute;
+            width: 2.5px;
+            background-color: #e2b714;
+            border-radius: 2px;
+            transition: transform 0.08s cubic-bezier(0.25, 1, 0.5, 1), height 0.1s ease;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        html:not(.dark) #caret {
+            background-color: #d97706;
+        }
+
+        /* 游標閃爍動畫（待機時） */
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .caret-blink {
+            animation: blink 1s infinite;
+        }
+
+        /* 隱藏原生輸入框但保持可聚焦 */
+        #hidden-input {
+            position: absolute;
+            opacity: 0;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: default;
+            z-index: 5;
+        }
+
+        /* 字元狀態樣式 */
+        .char {
+            position: relative;
+            transition: color 0.05s ease;
+            border-radius: 3px;
+            padding: 0 1px;
+        }
+        
+        /* 正確字元 */
+        .char.correct {
+            color: #10b981; /* 翠綠色 */
+        }
+        html.dark .char.correct {
+            color: #d1d0c5; /* 深色模式下正確字元變亮白，視覺更舒適 */
+        }
+
+        /* 錯誤字元 */
+        .char.incorrect {
+            color: #ef4444;
+            background-color: rgba(239, 68, 68, 0.2);
+            text-decoration: underline wavy #ef4444;
+        }
+
+        /* 中文組字中（IME Composition）底線提示 */
+        .char.composing {
+            border-bottom: 2px solid #e2b714;
+        }
+
+        /* 模糊遮罩（失去焦點時） */
+        .blur-overlay {
+            backdrop-filter: blur(4px);
+            transition: opacity 0.2s ease;
+        }
+    </style>
+</head>
+<body class="bg-lightBg text-lightText dark:bg-darkBg dark:text-darkText font-sans min-h-screen flex flex-col justify-between selection:bg-accent selection:text-darkBg">
+
+    <!-- 頂部導覽列 -->
+    <header class="w-full max-w-5xl mx-auto px-4 sm:px-8 pt-6 pb-4 flex flex-wrap items-center justify-between gap-4">
+        <!-- Logo 區域 -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="resetTest()" title="點擊重新開始">
+            <div class="w-10 h-10 rounded-xl bg-lightAccent dark:bg-accent flex items-center justify-center text-white dark:text-darkBg shadow-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
+                    <line x1="6" y1="8" x2="6.01" y2="8"></line>
+                    <line x1="10" y1="8" x2="10.01" y2="8"></line>
+                    <line x1="14" y1="8" x2="14.01" y2="8"></line>
+                    <line x1="18" y1="8" x2="18.01" y2="8"></line>
+                    <line x1="8" y1="12" x2="8.01" y2="12"></line>
+                    <line x1="12" y1="12" x2="12.01" y2="12"></line>
+                    <line x1="16" y1="12" x2="16.01" y2="12"></line>
+                    <line x1="7" y1="16" x2="17" y2="16"></line>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight font-mono">Type<span class="text-lightAccent dark:text-accent">Pulse</span></h1>
+                <p class="text-xs text-lightSub dark:text-darkSub hidden sm:block">極簡打字速度測試引擎</p>
+            </div>
+        </div>
+
+        <!-- 右側功能開關（音效 & 主題） -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- 機械鍵盤音效開關 -->
+            <button id="sound-toggle" class="p-2.5 rounded-xl bg-lightCard dark:bg-darkCard text-lightSub dark:text-darkSub hover:text-lightText dark:hover:text-darkText shadow-sm transition-all flex items-center gap-2 text-sm font-medium" title="切換機械鍵盤音效">
+                <svg id="sound-icon-on" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-lightAccent dark:text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg id="sound-icon-off" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+                <span class="hidden md:inline" id="sound-label">音效：開</span>
+            </button>
+
+            <!-- 深色 / 淺色模式切換 -->
+            <button id="theme-toggle" class="p-2.5 rounded-xl bg-lightCard dark:bg-darkCard text-lightSub dark:text-darkSub hover:text-lightText dark:hover:text-darkText shadow-sm transition-all flex items-center gap-2 text-sm font-medium" title="切換深色/淺色主題">
+                <!-- 太陽圖示 (深色模式時顯示，點擊切淺色) -->
+                <svg id="theme-icon-light" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <!-- 月亮圖示 (淺色模式時顯示，點擊切深色) -->
+                <svg id="theme-icon-dark" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-lightAccent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span class="hidden md:inline" id="theme-label">深色模式</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主要測試區域 -->
+    <main class="w-full max-w-5xl mx-auto px-4 sm:px-8 flex-1 flex flex-col justify-center my-4">
+        
+        <!-- 設定控制列（模式與時間選擇） -->
+        <div id="config-bar" class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mb-8 transition-opacity duration-300">
+            <div class="bg-lightCard dark:bg-darkCard p-1.5 rounded-2xl shadow-sm flex flex-wrap items-center justify-center gap-1 text-xs sm:text-sm font-medium">
+                <!-- 語言與文本模式按鈕 -->
+                <button data-mode="en-words" class="mode-btn px-3 py-1.5 rounded-xl transition-all bg-lightAccent text-white dark:bg-accent dark:text-darkBg font-bold">英文單字</button>
+                <button data-mode="en-sentences" class="mode-btn px-3 py-1.5 rounded-xl transition-all text-lightSub dark:text-darkSub hover:text-lightText dark:hover:text-darkText">英文句子</button>
+                <button data-mode="zh-sentences" class="mode-btn px-3 py-1.5 rounded-xl transition-all text-lightSub dark:text-darkSub hover:text-lightText dark:hover:text-darkText">中文文章</button>
+                
+                <div class="w-[1px] h-5 bg-gray-300 dark:bg-gray-700 mx-1 hidden sm:block"></div>
+                
+                <!-- 時間長度選擇按鈕 -->
+                <button data-time="15" class="time-btn px-3 py-1.5 rounded-xl transition-all text-lightSub dark:text-darkSub hover:text-lightText dark:hover:text-darkText font-mono">15s</button>
+                <button data-time="30" class="time-btn px-3 py-1.5 rounded-xl transition-all bg-lightAccent text-white dark:bg-accent dark:text-darkBg font-bold font-mono">30s</button>
+                <button data-time="60" class="time-btn px-3 py-1.5 rounded-xl transition-all text-lightSub dark:text-darkSub hover:text-lightText dark:hover:text-darkText font-mono">60s</button>
+                <button data-time="120" class="time-btn px-3 py-1.5 rounded-xl transition-all text-lightSub dark:text-darkSub hover:text-lightText dark:hover:text-darkText font-mono">120s</button>
+            </div>
+        </div>
+
+        <!-- 測試進行中容器 -->
+        <div id="test-container" class="w-full transition-all duration-300">
+            <!-- 即時數據儀表板 -->
+            <div class="flex items-end justify-between mb-4 px-2 font-mono">
+                <div class="flex items-baseline gap-6 sm:gap-10">
+                    <!-- 倒數計時 -->
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-lightSub dark:text-darkSub block mb-0.5 font-sans">剩餘時間</span>
+                        <span id="timer-display" class="text-3xl sm:text-4xl font-bold text-lightAccent dark:text-accent">30</span>
+                    </div>
+                    <!-- 即時 WPM -->
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-lightSub dark:text-darkSub block mb-0.5 font-sans">WPM (字/分)</span>
+                        <span id="live-wpm" class="text-2xl sm:text-3xl font-semibold">0</span>
+                    </div>
+                    <!-- 即時 CPM -->
+                    <div class="hidden sm:block">
+                        <span class="text-xs uppercase tracking-wider text-lightSub dark:text-darkSub block mb-0.5 font-sans">CPM (字元/分)</span>
+                        <span id="live-cpm" class="text-2xl sm:text-3xl font-semibold">0</span>
+                    </div>
+                    <!-- 即時準確率 -->
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-lightSub dark:text-darkSub block mb-0.5 font-sans">準確率</span>
+                        <span id="live-acc" class="text-2xl sm:text-3xl font-semibold">100%</span>
+                    </div>
+                </div>
+
+                <!-- 快捷重置小按鈕 -->
+                <button onclick="resetTest()" class="p-2.5 rounded-xl text-lightSub dark:text-darkSub hover:text-lightAccent dark:hover:text-accent hover:bg-lightCard dark:hover:bg-darkCard transition-all" title="重新開始 (Esc)">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 打字文本顯示區塊 -->
+            <div id="typing-box" class="relative w-full bg-lightCard dark:bg-darkCard rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-200/60 dark:border-gray-800/80 overflow-hidden cursor-text select-none min-h-[180px] sm:min-h-[210px] flex items-center">
+                
+                <!-- 隱藏的真實輸入框（處理鍵盤與中文 IME 輸入） -->
+                <input type="text" id="hidden-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="打字輸入區">
+
+                <!-- 失去焦點提示遮罩 -->
+                <div id="focus-overlay" class="blur-overlay absolute inset-0 z-20 flex flex-col items-center justify-center bg-lightCard/70 dark:bg-darkCard/70 opacity-0 pointer-events-none">
+                    <div class="flex items-center gap-2 text-lightText dark:text-darkText font-medium text-base sm:text-lg bg-lightBg/90 dark:bg-darkBg/90 px-5 py-2.5 rounded-xl shadow-md">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-lightAccent dark:text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        </svg>
+                        <span>點擊此處或按任意鍵繼續打字</span>
+                    </div>
+                </div>
+
+                <!-- 文本滾動視窗 -->
+                <div id="words-viewport" class="relative w-full h-[132px] sm:h-[156px] overflow-hidden">
+                    <!-- 平滑移動游標 -->
+                    <div id="caret" class="caret-blink" style="height: 30px; transform: translate(0px, 4px);"></div>
+                    <!-- 文字渲染容器 -->
+                    <div id="words-container" class="font-mono text-xl sm:text-2xl leading-[44px] sm:leading-[52px] tracking-wide text-lightSub dark:text-darkSub transition-transform duration-150 ease-out break-words">
+                        <!-- 動態生成字元 span -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操作提示 -->
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-lightSub dark:text-darkSub">
+                <span class="flex items-center gap-1.5">
+                    <kbd class="px-2 py-0.5 rounded bg-lightCard dark:bg-darkCard border border-gray-300 dark:border-gray-700 font-mono text-[11px]">Esc</kbd>
+                    <span>或</span>
+                    <kbd class="px-2 py-0.5 rounded bg-lightCard dark:bg-darkCard border border-gray-300 dark:border-gray-700 font-mono text-[11px]">Tab</kbd> + <kbd class="px-2 py-0.5 rounded bg-lightCard dark:bg-darkCard border border-gray-300 dark:border-gray-700 font-mono text-[11px]">Enter</kbd>
+                    <span>快速重置測試</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- 測試結束結算畫面（預設隱藏） -->
+        <div id="result-container" class="hidden w-full bg-lightCard dark:bg-darkCard rounded-3xl p-6 sm:p-10 shadow-lg border border-gray-200/60 dark:border-gray-800/80 animate-fade-in">
+            <div class="flex flex-col lg:flex-row gap-8 items-center">
+                
+                <!-- 左側核心成績數據 -->
+                <div class="w-full lg:w-1/3 flex flex-col justify-between gap-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-lightAccent dark:text-accent">測試結果結算</span>
+                        <h2 id="result-mode-title" class="text-lg font-medium text-lightSub dark:text-darkSub mt-1">英文單字 • 30秒</h2>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-lightBg dark:bg-darkBg p-4 rounded-2xl">
+                            <span class="text-xs text-lightSub dark:text-darkSub block">WPM (每分鐘字數)</span>
+                            <span id="final-wpm" class="text-4xl sm:text-5xl font-bold font-mono text-lightAccent dark:text-accent mt-1 block">0</span>
+                        </div>
+                        <div class="bg-lightBg dark:bg-darkBg p-4 rounded-2xl">
+                            <span class="text-xs text-lightSub dark:text-darkSub block">準確率</span>
+                            <span id="final-acc" class="text-4xl sm:text-5xl font-bold font-mono text-emerald-500 mt-1 block">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="bg-lightBg dark:bg-darkBg p-3 rounded-xl">
+                            <span class="text-[11px] text-lightSub dark:text-darkSub block">CPM</span>
+                            <span id="final-cpm" class="text-lg font-bold font-mono mt-0.5 block">0</span>
+                        </div>
+                        <div class="bg-lightBg dark:bg-darkBg p-3 rounded-xl">
+                            <span class="text-[11px] text-lightSub dark:text-darkSub block">正確字元</span>
+                            <span id="final-correct" class="text-lg font-bold font-mono text-emerald-500 mt-0.5 block">0</span>
+                        </div>
+                        <div class="bg-lightBg dark:bg-darkBg p-3 rounded-xl">
+                            <span class="text-[11px] text-lightSub dark:text-darkSub block">錯誤字元</span>
+                            <span id="final-errors" class="text-lg font-bold font-mono text-rose-500 mt-0.5 block">0</span>
+                        </div>
+                    </div>
+
+                    <button onclick="resetTest()" class="w-full py-3.5 px-6 rounded-2xl bg-lightAccent dark:bg-accent text-white dark:text-darkBg font-bold text-base shadow-md hover:opacity-90 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                            <path d="M3 3v5h5"></path>
+                        </svg>
+                        <span>再測一次 (Restart)</span>
+                    </button>
+                </div>
+
+                <!-- 右側 WPM 速度趨勢折線圖 -->
+                <div class="w-full lg:w-2/3 flex flex-col">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-lightSub dark:text-darkSub">打字速度變化曲線 (WPM / 秒)</span>
+                        <span id="peak-wpm-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-lightBg dark:bg-darkBg text-lightAccent dark:text-accent">最高瞬時: 0 WPM</span>
+                    </div>
+                    <div class="w-full h-[240px] sm:h-[280px] bg-lightBg dark:bg-darkBg rounded-2xl p-4 relative">
+                        <canvas id="wpm-chart" class="w-full h-full"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 頁尾資訊 -->
+    <footer class="w-full max-w-5xl mx-auto px-4 sm:px-8 py-5 text-center text-xs text-lightSub dark:text-darkSub flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p>專為流暢中英文打字體驗打造 • 支援 IME 組字防誤判</p>
+        <p class="font-mono">WPM = (正確字元數 ÷ 5) ÷ 分鐘</p>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. 題庫資料庫 (英文單字、英文句子、繁體中文文章)
+         * ============================================================================
+         */
+        const TEXT_CORPUS = {
+            'en-words': [
+                "the", "be", "to", "of", "and", "a", "in", "that", "have", "it", "for", "not", "on", "with", "he", "as", "you", "do", "at",
+                "this", "but", "his", "by", "from", "they", "we", "say", "her", "she", "or", "an", "will", "my", "one", "all", "would", "there",
+                "their", "what", "so", "up", "out", "if", "about", "who", "get", "which", "go", "me", "when", "make", "can", "like", "time", "no",
+                "just", "him", "know", "take", "people", "into", "year", "your", "good", "some", "could", "them", "see", "other", "than", "then",
+                "now", "look", "only", "come", "its", "over", "think", "also", "back", "after", "use", "two", "how", "our", "work", "first", "well",
+                "way", "even", "new", "want", "because", "any", "these", "give", "day", "most", "us", "system", "program", "develop", "create",
+                "design", "modern", "future", "keyboard", "speed", "focus", "energy", "light", "space", "ocean", "mountain", "river", "forest",
+                "window", "screen", "network", "data", "cloud", "stream", "simple", "clean", "sharp", "quick", "brown", "fox", "jumps", "lazy", "dog"
+            ],
+            'en-sentences': [
+                "The quick brown fox jumps over the lazy dog near the quiet riverbank.",
+                "Simplicity is the ultimate sophistication when designing modern user interfaces.",
+                "Consistent practice every single day will steadily improve your typing speed and accuracy.",
+                "Technology empowers people to connect, collaborate, and build remarkable things together.",
+                "A journey of a thousand miles begins with a single step forward into the unknown.",
+                "Clean code always looks like it was written by someone who deeply cares about the craft.",
+                "Success is not final and failure is not fatal; it is the courage to continue that counts.",
+                "Focus on accuracy first, because speed naturally follows once your muscle memory develops."
+            ],
+            'zh-sentences': [
+                "工欲善其事，必先利其器。每天花十分鐘練習盲打，能大幅提升工作效率與專注力。",
+                "人工智慧與雲端運算正在快速改變我們的生活方式，保持學習的熱情是面對未來的最佳策略。",
+                "在繁忙的都市節奏中，偶爾放慢腳步，泡一杯熱茶，靜靜閱讀一本好書，也是一種難得的享受。",
+                "優秀的介面設計不僅追求視覺上的美感，更重視使用者在每一個互動細節中的流暢體驗。",
+                "成功並非一蹴可幾，而是來自於日復一日的堅持與累積，每一次微小的進步都值得被肯定。",
+                "台灣的夜市文化聞名遐邇，從香酥可口的鹽酥雞到清甜解渴的珍珠奶茶，總讓人流連忘返。",
+                "寫程式就像是在建構一座精密的數位城堡，清晰的邏輯與良好的架構能讓系統更加穩固。"
+            ]
+        };
+
+        /**
+         * ============================================================================
+         * 2. Web Audio API 機械鍵盤音效合成器 (無需任何外部音效檔)
+         * ============================================================================
+         */
+        class MechanicalSoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            // 播放清脆機械軸按鍵聲
+            playKeyClick() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+
+                    // 1. 高頻短促敲擊聲 (Click)
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    // 隨機微調頻率模擬真實按鍵差異
+                    const baseFreq = 520 + Math.random() * 120;
+                    osc.frequency.setValueAtTime(baseFreq, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.035);
+
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.04);
+
+                    // 2. 低頻鍵帽觸底聲 (Thock)
+                    const thockOsc = this.ctx.createOscillator();
+                    const thockGain = this.ctx.createGain();
+                    thockOsc.type = 'sine';
+                    thockOsc.frequency.setValueAtTime(160 + Math.random() * 30, now);
+                    thockOsc.frequency.exponentialRampToValueAtTime(45, now + 0.05);
+
+                    thockGain.gain.setValueAtTime(0.22, now);
+                    thockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+                    thockOsc.connect(thockGain);
+                    thockGain.connect(this.ctx.destination);
+                    thockOsc.start(now);
+                    thockOsc.stop(now + 0.055);
+                } catch (e) {
+                    // 忽略音訊權限錯誤
+                }
+            }
+
+            // 播放輸入錯誤低沉提示音
+            playErrorSound() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(140, now);
+                    osc.frequency.linearRampToValueAtTime(95, now + 0.09);
+
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.095);
+                } catch (e) {}
+            }
+        }
+
+        const soundEngine = new MechanicalSoundEngine();
+
+        /**
+         * ============================================================================
+         * 3. 應用程式狀態與 DOM 元素綁定
+         * ============================================================================
+         */
+        const state = {
+            mode: 'en-words',       // 'en-words' | 'en-sentences' | 'zh-sentences'
+            duration: 30,           // 15 | 30 | 60 | 120
+            timeLeft: 30,
+            isRunning: false,
+            isFinished: false,
+            isComposing: false,     // 中文 IME 組字中狀態
+            targetText: '',         // 目標完整字串
+            typedText: '',          // 使用者已確認輸入的字串
+            totalKeystrokes: 0,     // 總有效按鍵數（用於計算精準度）
+            errorKeystrokes: 0,     // 累計錯誤次數
+            timerInterval: null,
+            wpmHistory: [],         // 每秒紀錄 { second, wpm }
+            tabPressed: false       // 支援 Tab + Enter 快捷鍵
+        };
+
+        // DOM 參照
+        const el = {
+            hiddenInput: document.getElementById('hidden-input'),
+            typingBox: document.getElementById('typing-box'),
+            wordsViewport: document.getElementById('words-viewport'),
+            wordsContainer: document.getElementById('words-container'),
+            caret: document.getElementById('caret'),
+            focusOverlay: document.getElementById('focus-overlay'),
+            timerDisplay: document.getElementById('timer-display'),
+            liveWpm: document.getElementById('live-wpm'),
+            liveCpm: document.getElementById('live-cpm'),
+            liveAcc: document.getElementById('live-acc'),
+            configBar: document.getElementById('config-bar'),
+            testContainer: document.getElementById('test-container'),
+            resultContainer: document.getElementById('result-container'),
+            soundToggle: document.getElementById('sound-toggle'),
+            themeToggle: document.getElementById('theme-toggle'),
+            wpmChart: document.getElementById('wpm-chart')
+        };
+
+        /**
+         * ============================================================================
+         * 4. 文本生成與畫面渲染邏輯
+         * ============================================================================
+         */
+        function generateTargetText(append = false) {
+            let chunk = '';
+            const pool = TEXT_CORPUS[state.mode];
+
+            if (state.mode === 'en-words') {
+                const words = [];
+                for (let i = 0; i < 65; i++) {
+                    const randWord = pool[Math.floor(Math.random() * pool.length)];
+                    words.push(randWord);
+                }
+                chunk = words.join(' ');
+            } else if (state.mode === 'en-sentences') {
+                const shuffled = [...pool].sort(() => Math.random() - 0.5);
+                chunk = shuffled.slice(0, 4).join(' ');
+            } else if (state.mode === 'zh-sentences') {
+                const shuffled = [...pool].sort(() => Math.random() - 0.5);
+                chunk = shuffled.slice(0, 4).join('');
+            }
+
+            if (append) {
+                const separator = (state.mode === 'zh-sentences') ? '' : ' ';
+                state.targetText += separator + chunk;
+                renderTargetChars(true);
+            } else {
+                state.targetText = chunk;
+                renderTargetChars(false);
+            }
+        }
+
+        // 將目標文字渲染為獨立的 <span> 以便精準定位游標與上色
+        function renderTargetChars(isAppend = false) {
+            if (!isAppend) {
+                el.wordsContainer.innerHTML = '';
+                el.wordsContainer.style.transform = 'translateY(0px)';
+            }
+
+            const startIndex = el.wordsContainer.children.length;
+            const fragment = document.createDocumentFragment();
+
+            for (let i = startIndex; i < state.targetText.length; i++) {
+                const span = document.createElement('span');
+                span.className = 'char';
+                const ch = state.targetText[i];
+                // 空白字元保留可視寬度，避免換行塌陷
+                span.textContent = ch;
+                fragment.appendChild(span);
+            }
+
+            el.wordsContainer.appendChild(fragment);
+            updateCaretPosition();
+        }
+
+        // 更新字元顏色狀態與平滑游標位置
+        function syncVisualState(composingText = '') {
+            const spans = el.wordsContainer.children;
+            const typedLen = state.typedText.length;
+
+            // 若剩餘未打字元少於 40 個，自動無縫補充新文本，確保長秒數測試不會斷字
+            if (state.targetText.length - typedLen < 40) {
+                generateTargetText(true);
+            }
+
+            // 更新每個字元的狀態
+            for (let i = 0; i < spans.length; i++) {
+                const span = spans[i];
+                span.classList.remove('correct', 'incorrect', 'composing');
+
+                if (i < typedLen) {
+                    if (state.typedText[i] === state.targetText[i]) {
+                        span.classList.add('correct');
+                    } else {
+                        span.classList.add('incorrect');
+                    }
+                } else if (composingText && i < typedLen + composingText.length) {
+                    // 中文輸入法組字預覽底線
+                    span.classList.add('composing');
+                }
+            }
+
+            updateCaretPosition(composingText.length);
+        }
+
+        // 精準計算並平滑移動游標與自動捲動行高
+        function updateCaretPosition(composingOffset = 0) {
+            const spans = el.wordsContainer.children;
+            if (spans.length === 0) return;
+
+            const cursorIndex = Math.min(state.typedText.length + composingOffset, spans.length - 1);
+            const targetSpan = spans[cursorIndex];
+
+            if (!targetSpan) return;
+
+            const spanTop = targetSpan.offsetTop;
+            const spanLeft = targetSpan.offsetLeft;
+            const spanHeight = targetSpan.offsetHeight;
+
+            // 自動捲動行高邏輯：當游標到達第 2 行或第 3 行時，向上平滑捲動
+            const lineHeight = window.innerWidth < 640 ? 44 : 52;
+            const currentScrollRow = Math.max(0, Math.floor(spanTop / lineHeight) - 1);
+            const translateY = currentScrollRow * lineHeight;
+
+            el.wordsContainer.style.transform = `translateY(-${translateY}px)`;
+
+            // 更新游標座標 (相對於 viewport)
+            const caretY = spanTop - translateY + (spanHeight * 0.12);
+            const caretX = spanLeft;
+
+            el.caret.style.height = `${spanHeight * 0.76}px`;
+            el.caret.style.transform = `translate(${caretX}px, ${caretY}px)`;
+        }
+
+        /**
+         * ============================================================================
+         * 5. 計時器與即時 WPM / CPM / 準確率演算法
+         * ============================================================================
+         */
+        function startTimer() {
+            if (state.isRunning) return;
+            state.isRunning = true;
+            el.caret.classList.remove('caret-blink');
+            el.configBar.classList.add('opacity-40', 'pointer-events-none');
+
+            state.timerInterval = setInterval(() => {
+                state.timeLeft--;
+                el.timerDisplay.textContent = state.timeLeft;
+
+                const elapsedSeconds = state.duration - state.timeLeft;
+                const metrics = calculateMetrics(elapsedSeconds);
+                updateDashboard(metrics);
+
+                // 紀錄每秒 WPM 供結算折線圖使用
+                state.wpmHistory.push({
+                    second: elapsedSeconds,
+                    wpm: metrics.wpm
+                });
+
+                if (state.timeLeft <= 0) {
+                    finishTest();
+                }
+            }, 1000);
+        }
+
+        function calculateMetrics(elapsedSeconds) {
+            if (elapsedSeconds <= 0) {
+                return { wpm: 0, cpm: 0, accuracy: 100, correctChars: 0, incorrectChars: 0 };
+            }
+
+            let correctChars = 0;
+            let incorrectChars = 0;
+
+            for (let i = 0; i < state.typedText.length; i++) {
+                if (state.typedText[i] === state.targetText[i]) {
+                    correctChars++;
+                } else {
+                    incorrectChars++;
+                }
+            }
+
+            const minutes = elapsedSeconds / 60;
+            // 標準打字測驗公式：
+            // 英文：每 5 個字元視為 1 個標準單字 (Word)
+            // 中文：每個中文字元即為 1 個字 (Word)，因此中文 WPM 等同於每分鐘正確中文字數
+            const cpm = Math.round(correctChars / minutes);
+            const wpm = (state.mode === 'zh-sentences')
+                ? cpm
+                : Math.round((correctChars / 5) / minutes);
+
+            const totalAttempts = Math.max(1, state.totalKeystrokes);
+            const validCorrect = Math.max(0, state.totalKeystrokes - state.errorKeystrokes);
+            const accuracy = state.totalKeystrokes === 0
+                ? 100
+                : Math.min(100, Math.max(0, Math.round((validCorrect / totalAttempts) * 100)));
+
+            return { wpm, cpm, accuracy, correctChars, incorrectChars };
+        }
+
+        function updateDashboard(metrics) {
+            el.liveWpm.textContent = metrics.wpm;
+            el.liveCpm.textContent = metrics.cpm;
+            el.liveAcc.textContent = `${metrics.accuracy}%`;
+        }
+
+        /**
+         * ============================================================================
+         * 6. 輸入事件處理 (完整支援英文直接輸入與中文 IME 組字)
+         * ============================================================================
+         */
+        function handleConfirmedInput(newVal) {
+            if (state.isFinished) return;
+
+            // 首次輸入時啟動計時器
+            if (!state.isRunning && newVal.length > 0) {
+                startTimer();
+            }
+
+            const prevLen = state.typedText.length;
+            const newLen = newVal.length;
+
+            // 判斷是新增字元還是刪除字元 (Backspace)
+            if (newLen > prevLen) {
+                const addedText = newVal.slice(prevLen);
+                let hasError = false;
+
+                for (let i = 0; i < addedText.length; i++) {
+                    const targetChar = state.targetText[prevLen + i];
+                    const typedChar = addedText[i];
+                    state.totalKeystrokes++;
+
+                    if (typedChar !== targetChar) {
+                        state.errorKeystrokes++;
+                        hasError = true;
+                    }
+                }
+
+                if (hasError) {
+                    soundEngine.playErrorSound();
+                } else {
+                    soundEngine.playKeyClick();
+                }
+            } else if (newLen < prevLen) {
+                soundEngine.playKeyClick();
+            }
+
+            state.typedText = newVal;
+            syncVisualState();
+
+            // 即時刷新數據
+            const elapsed = Math.max(1, state.duration - state.timeLeft);
+            if (state.isRunning) {
+                updateDashboard(calculateMetrics(elapsed));
+            }
+        }
+
+        // 中文輸入法開始組字（注音/倉頡/拼音拼字中，不判定錯誤）
+        el.hiddenInput.addEventListener('compositionstart', () => {
+            state.isComposing = true;
+            if (!state.isRunning && !state.isFinished) {
+                startTimer();
+            }
+        });
+
+        // 中文輸入法組字過程更新
+        el.hiddenInput.addEventListener('compositionupdate', (e) => {
+            if (state.isFinished) return;
+            soundEngine.playKeyClick();
+            syncVisualState(e.data || '');
+        });
+
+        // 中文輸入法選字完成送出
+        el.hiddenInput.addEventListener('compositionend', (e) => {
+            state.isComposing = false;
+            handleConfirmedInput(e.target.value);
+        });
+
+        // 一般按鍵輸入事件
+        el.hiddenInput.addEventListener('input', (e) => {
+            if (state.isComposing || state.isFinished) return;
+            handleConfirmedInput(e.target.value);
+        });
+
+        // 防止使用方向鍵或滑鼠移動隱藏輸入框游標位置，確保永遠從末端接續打字
+        el.hiddenInput.addEventListener('keydown', (e) => {
+            if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
+                e.preventDefault();
+            }
+        });
+
+        /**
+         * ============================================================================
+         * 7. 測試結束結算與 Canvas 折線圖繪製
+         * ============================================================================
+         */
+        function finishTest() {
+            clearInterval(state.timerInterval);
+            state.isRunning = false;
+            state.isFinished = true;
+            el.hiddenInput.blur();
+
+            const finalMetrics = calculateMetrics(state.duration);
+
+            // 填入結算數據
+            const modeNames = {
+                'en-words': '英文單字',
+                'en-sentences': '英文句子',
+                'zh-sentences': '中文文章'
+            };
+            document.getElementById('result-mode-title').textContent = `${modeNames[state.mode]} • ${state.duration}秒`;
+            document.getElementById('final-wpm').textContent = finalMetrics.wpm;
+            document.getElementById('final-acc').textContent = `${finalMetrics.accuracy}%`;
+            document.getElementById('final-cpm').textContent = finalMetrics.cpm;
+            document.getElementById('final-correct').textContent = finalMetrics.correctChars;
+            document.getElementById('final-errors').textContent = finalMetrics.incorrectChars;
+
+            // 切換視圖顯示結算畫面
+            el.testContainer.classList.add('hidden');
+            el.configBar.classList.add('hidden');
+            el.resultContainer.classList.remove('hidden');
+
+            // 繪製 WPM 速度趨勢折線圖
+            requestAnimationFrame(() => drawWpmChart());
+        }
+
+        function drawWpmChart() {
+            const canvas = el.wpmChart;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const width = rect.width - 32; // 扣除 padding
+            const height = rect.height - 32;
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            canvas.style.width = `${width}px`;
+            canvas.style.height = `${height}px`;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const accentColor = isDark ? '#e2b714' : '#d97706';
+            const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)';
+            const textColor = isDark ? '#646669' : '#9ca3af';
+
+            const data = state.wpmHistory.length > 0
+                ? state.wpmHistory
+                : [{ second: 1, wpm: 0 }, { second: state.duration, wpm: 0 }];
+
+            const maxWpm = Math.max(40, ...data.map(d => d.wpm));
+            const peakWpm = Math.max(0, ...data.map(d => d.wpm));
+            document.getElementById('peak-wpm-badge').textContent = `最高瞬時: ${peakWpm} WPM`;
+
+            const padLeft = 38;
+            const padRight = 16;
+            const padTop = 16;
+            const padBottom = 26;
+            const chartW = width - padLeft - padRight;
+            const chartH = height - padTop - padBottom;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // 繪製水平格線與 Y 軸刻度
+            ctx.font = '11px "JetBrains Mono", monospace';
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+
+            const gridSteps = 4;
+            for (let i = 0; i <= gridSteps; i++) {
+                const val = Math.round((maxWpm / gridSteps) * i);
+                const y = padTop + chartH - (chartH / gridSteps) * i;
+
+                ctx.beginPath();
+                ctx.strokeStyle = gridColor;
+                ctx.lineWidth = 1;
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(padLeft + chartW, y);
+                ctx.stroke();
+
+                ctx.fillText(val, padLeft - 8, y);
+            }
+
+            // 計算座標點
+            const points = data.map((d, index) => {
+                const xRatio = data.length === 1 ? 1 : index / (data.length - 1);
+                const x = padLeft + xRatio * chartW;
+                const y = padTop + chartH - (d.wpm / maxWpm) * chartH;
+                return { x, y, second: d.second, wpm: d.wpm };
+            });
+
+            // 繪製漸層填充區域
+            if (points.length > 1) {
+                const gradient = ctx.createLinearGradient(0, padTop, 0, padTop + chartH);
+                gradient.addColorStop(0, isDark ? 'rgba(226, 183, 20, 0.28)' : 'rgba(217, 119, 6, 0.25)');
+                gradient.addColorStop(1, 'rgba(226, 183, 20, 0.0)');
+
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, padTop + chartH);
+                points.forEach(p => ctx.lineTo(p.x, p.y));
+                ctx.lineTo(points[points.length - 1].x, padTop + chartH);
+                ctx.closePath();
+                ctx.fillStyle = gradient;
+                ctx.fill();
+            }
+
+            // 繪製主折線
+            ctx.beginPath();
+            ctx.strokeStyle = accentColor;
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+
+            points.forEach((p, idx) => {
+                if (idx === 0) ctx.moveTo(p.x, p.y);
+                else ctx.lineTo(p.x, p.y);
+            });
+            ctx.stroke();
+
+            // 繪製數據圓點與 X 軸時間標籤
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            const labelStep = Math.max(1, Math.ceil(points.length / 6));
+
+            points.forEach((p, idx) => {
+                // 繪製節點
+                if (points.length <= 35 || idx % 2 === 0) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                    ctx.fillStyle = accentColor;
+                    ctx.fill();
+                }
+
+                // X 軸秒數標籤
+                if (idx % labelStep === 0 || idx === points.length - 1) {
+                    ctx.fillStyle = textColor;
+                    ctx.fillText(`${p.second}s`, p.x, padTop + chartH + 8);
+                }
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 8. 重置與控制項互動事件
+         * ============================================================================
+         */
+        function resetTest() {
+            clearInterval(state.timerInterval);
+            state.timeLeft = state.duration;
+            state.isRunning = false;
+            state.isFinished = false;
+            state.isComposing = false;
+            state.typedText = '';
+            state.totalKeystrokes = 0;
+            state.errorKeystrokes = 0;
+            state.wpmHistory = [];
+
+            el.hiddenInput.value = '';
+            el.timerDisplay.textContent = state.duration;
+            el.liveWpm.textContent = '0';
+            el.liveCpm.textContent = '0';
+            el.liveAcc.textContent = '100%';
+
+            el.caret.classList.add('caret-blink');
+            el.configBar.classList.remove('opacity-40', 'pointer-events-none', 'hidden');
+            el.testContainer.classList.remove('hidden');
+            el.resultContainer.classList.add('hidden');
+
+            generateTargetText(false);
+            focusInput();
+        }
+
+        function focusInput() {
+            if (!state.isFinished) {
+                el.hiddenInput.focus();
+                el.focusOverlay.classList.add('opacity-0');
+            }
+        }
+
+        // 點擊打字區域聚焦輸入框
+        el.typingBox.addEventListener('click', focusInput);
+
+        // 失去焦點時顯示模糊遮罩提示
+        el.hiddenInput.addEventListener('blur', () => {
+            if (!state.isFinished) {
+                el.focusOverlay.classList.remove('opacity-0');
+            }
+        });
+
+        el.hiddenInput.addEventListener('focus', () => {
+            el.focusOverlay.classList.add('opacity-0');
+        });
+
+        // 切換語言與文本模式
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => {
+                    b.classList.remove('bg-lightAccent', 'text-white', 'dark:bg-accent', 'dark:text-darkBg', 'font-bold');
+                    b.classList.add('text-lightSub', 'dark:text-darkSub');
+                });
+                btn.classList.add('bg-lightAccent', 'text-white', 'dark:bg-accent', 'dark:text-darkBg', 'font-bold');
+                btn.classList.remove('text-lightSub', 'dark:text-darkSub');
+
+                state.mode = btn.dataset.mode;
+                resetTest();
+            });
+        });
+
+        // 切換測試時間
+        document.querySelectorAll('.time-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.time-btn').forEach(b => {
+                    b.classList.remove('bg-lightAccent', 'text-white', 'dark:bg-accent', 'dark:text-darkBg', 'font-bold');
+                    b.classList.add('text-lightSub', 'dark:text-darkSub');
+                });
+                btn.classList.add('bg-lightAccent', 'text-white', 'dark:bg-accent', 'dark:text-darkBg', 'font-bold');
+                btn.classList.remove('text-lightSub', 'dark:text-darkSub');
+
+                state.duration = parseInt(btn.dataset.time, 10);
+                resetTest();
+            });
+        });
+
+        // 機械鍵盤音效開關
+        el.soundToggle.addEventListener('click', () => {
+            soundEngine.enabled = !soundEngine.enabled;
+            const iconOn = document.getElementById('sound-icon-on');
+            const iconOff = document.getElementById('sound-icon-off');
+            const label = document.getElementById('sound-label');
+
+            if (soundEngine.enabled) {
+                iconOn.classList.remove('hidden');
+                iconOff.classList.add('hidden');
+                label.textContent = '音效：開';
+                soundEngine.playKeyClick();
+            } else {
+                iconOn.classList.add('hidden');
+                iconOff.classList.remove('hidden');
+                label.textContent = '音效：關';
+            }
+            focusInput();
+        });
+
+        // 深色 / 淺色主題切換
+        el.themeToggle.addEventListener('click', () => {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            const iconLight = document.getElementById('theme-icon-light');
+            const iconDark = document.getElementById('theme-icon-dark');
+            const label = document.getElementById('theme-label');
+
+            if (isDark) {
+                iconLight.classList.remove('hidden');
+                iconDark.classList.add('hidden');
+                label.textContent = '深色模式';
+            } else {
+                iconLight.classList.add('hidden');
+                iconDark.classList.remove('hidden');
+                label.textContent = '淺色模式';
+            }
+
+            // 若目前在結算畫面，重繪圖表以適應新主題顏色
+            if (state.isFinished) {
+                drawWpmChart();
+            } else {
+                focusInput();
+            }
+        });
+
+        // 全域快捷鍵支援 (Esc 或 Tab + Enter 重置，任意鍵自動聚焦)
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                resetTest();
+                return;
+            }
+
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                state.tabPressed = true;
+                setTimeout(() => { state.tabPressed = false; }, 1000);
+                return;
+            }
+
+            if (e.key === 'Enter' && state.tabPressed) {
+                e.preventDefault();
+                state.tabPressed = false;
+                resetTest();
+                return;
+            }
+
+            // 當使用者在未聚焦狀態下直接按下字母或數字鍵，自動聚焦並開始打字
+            if (!state.isFinished && document.activeElement !== el.hiddenInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                focusInput();
+            }
+        });
+
+        // 視窗尺寸改變時重新校正游標與結算圖表
+        window.addEventListener('resize', () => {
+            if (state.isFinished) {
+                drawWpmChart();
+            } else {
+                updateCaretPosition();
+            }
+        });
+
+        // 初始化應用程式
+        window.onload = () => {
+            resetTest();
+        };
+    </script>
+</body>
+</html>
