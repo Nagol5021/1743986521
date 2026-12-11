@@ -3,81 +3,322 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#153d63">
 <title>康復同行｜出院後持續照護平台</title>
+
 <style>
+:root{
+ --navy:#153d63;
+ --blue:#2875c7;
+ --blue2:#eaf2fc;
+ --teal:#138b80;
+ --bg:#f3f6fb;
+ --card:#fff;
+ --ink:#203149;
+ --muted:#718096;
+ --line:#e4eaf2;
+ --red:#bd414b;
+ --redbg:#fff0f1;
+ --amber:#95640c;
+ --amberbg:#fff6df;
+ --green:#14734d;
+ --greenbg:#e8f7ef;
+ --shadow:0 8px 26px rgba(24,52,84,.06);
+}
+
 *{box-sizing:border-box}
+
 body{
-  margin:0;
-  font-family:Arial,"Noto Sans TC",sans-serif;
-  background:#f3f6fb;
-  color:#24344d;
+ margin:0;
+ background:var(--bg);
+ color:var(--ink);
+ font:15px/1.55 system-ui,-apple-system,
+ "Noto Sans TC",sans-serif;
 }
-header{
-  background:#17436b;
-  color:white;
-  padding:22px;
-  text-align:center;
-}
-header h1{margin:0}
-header p{margin:8px 0 0}
-nav{
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:8px;
-  padding:15px;
-  background:white;
-}
+
+button,input,select,textarea{font:inherit}
+
 button{
-  border:none;
-  padding:10px 16px;
-  border-radius:8px;
-  background:#2875c7;
-  color:white;
-  cursor:pointer;
+ border:0;
+ border-radius:10px;
+ padding:10px 14px;
+ background:var(--blue);
+ color:white;
+ font-weight:650;
+ cursor:pointer;
 }
-button:hover{opacity:.85}
-nav button{background:#e5edf7;color:#17436b}
-nav button.active{background:#2875c7;color:white}
+
+button:hover{filter:brightness(.96)}
+button.secondary{background:var(--blue2);color:#245b9e}
+button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+button.danger{background:var(--redbg);color:var(--red)}
+button.small{padding:6px 10px;font-size:13px}
+
+header{
+ background:linear-gradient(115deg,#153d63,#205b87);
+ color:#fff;
+ padding:18px max(18px,calc((100% - 1160px)/2));
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:14px;
+ flex-wrap:wrap;
+}
+
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+ width:42px;height:42px;
+ border-radius:13px;
+ background:#ffffff20;
+ display:grid;
+ place-items:center;
+ font-size:23px;
+}
+.brand strong{display:block;font-size:19px}
+.brand small{display:block;color:#d9e8f5;font-size:12px}
+
+.header-right{display:flex;align-items:center;gap:9px}
+.header-right label{color:#d9e8f5;margin:0}
+.header-right select{width:auto;min-width:130px}
+
 main{
-  max-width:1000px;
-  margin:25px auto;
-  padding:15px;
+ max-width:1160px;
+ margin:26px auto;
+ padding:0 18px 30px;
 }
+
+.welcome{
+ display:flex;
+ justify-content:space-between;
+ align-items:flex-end;
+ gap:14px;
+ flex-wrap:wrap;
+ margin-bottom:18px;
+}
+
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:18px;margin:0 0 14px;color:#23486d}
+h3{font-size:15px;margin:0 0 8px}
+
+.muted{color:var(--muted)}
+.tiny{font-size:12px}
+
+.notice{
+ padding:12px 14px;
+ border:1px solid #f0dfb5;
+ background:var(--amberbg);
+ color:#76540e;
+ border-radius:12px;
+ font-size:13px;
+}
+
+nav{
+ display:flex;
+ gap:7px;
+ flex-wrap:wrap;
+ margin:18px 0 20px;
+}
+
+.tab{background:#e8eef6;color:#41546c}
+.tab.active{background:var(--blue);color:white}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(12,minmax(0,1fr));
+ gap:16px;
+}
+
 .card{
-  background:white;
-  padding:20px;
-  border-radius:14px;
-  margin-bottom:18px;
-  box-shadow:0 3px 12px #0000000c;
+ background:var(--card);
+ border:1px solid var(--line);
+ border-radius:16px;
+ padding:18px;
+ box-shadow:var(--shadow);
+ min-width:0;
 }
+
+.span-12{grid-column:span 12}
+.span-8{grid-column:span 8}
+.span-7{grid-column:span 7}
+.span-6{grid-column:span 6}
+.span-5{grid-column:span 5}
+.span-4{grid-column:span 4}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:13px;
+ margin-bottom:16px;
+}
+
+.stat-card{
+ background:#fff;
+ border:1px solid var(--line);
+ border-radius:15px;
+ padding:16px;
+ box-shadow:var(--shadow);
+}
+
+.stat-label{font-size:13px;color:var(--muted)}
+.stat-value{font-size:29px;font-weight:800;margin:3px 0}
+.stat-note{font-size:12px;color:var(--muted)}
+
+.pill{
+ display:inline-flex;
+ border-radius:99px;
+ padding:3px 9px;
+ font-size:12px;
+ font-weight:650;
+ background:var(--blue2);
+ color:#245b9e;
+}
+
+.pill.good{background:var(--greenbg);color:var(--green)}
+.pill.warn{background:var(--amberbg);color:var(--amber)}
+.pill.bad{background:var(--redbg);color:var(--red)}
+
+.row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ flex-wrap:wrap;
+}
+
+.actions{
+ display:flex;
+ gap:8px;
+ align-items:center;
+ flex-wrap:wrap;
+ margin-top:12px;
+}
+
+label{
+ display:block;
+ font-size:13px;
+ color:#64748b;
+ margin:9px 0 5px;
+}
+
 input,select,textarea{
-  width:100%;
-  padding:11px;
-  margin:7px 0 14px;
-  border:1px solid #ccd5e2;
-  border-radius:8px;
+ width:100%;
+ border:1px solid #d5deea;
+ background:#fff;
+ color:var(--ink);
+ padding:10px 11px;
+ border-radius:9px;
 }
-textarea{min-height:80px}
-h2{color:#17436b}
+
+textarea{min-height:84px;resize:vertical}
+
+.form-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+}
+
+.form-grid .full{grid-column:1/-1}
+
 .item{
-  padding:12px 0;
-  border-bottom:1px solid #e5eaf0;
+ padding:12px 0;
+ border-bottom:1px solid var(--line);
 }
-.hidden{display:none}
-.tag{
-  background:#e4f4ed;
-  color:#168052;
-  padding:4px 9px;
-  border-radius:20px;
-  font-size:12px;
+
+.item:last-child{border-bottom:0}
+.item-title{font-weight:700}
+.item-meta{font-size:12px;color:var(--muted);margin-top:3px}
+
+.progress{
+ height:9px;
+ background:#e8eef6;
+ border-radius:99px;
+ overflow:hidden;
 }
+
+.progress span{
+ display:block;
+ height:100%;
+ background:var(--teal);
+ border-radius:99px;
+}
+
+.hidden{display:none!important}
+
+.empty{
+ padding:18px 10px;
+ text-align:center;
+ color:var(--muted);
+ font-size:14px;
+}
+
+.table-wrap{overflow-x:auto}
+
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{
+ text-align:left;
+ padding:10px 8px;
+ border-bottom:1px solid var(--line);
+ font-size:13px;
+}
+
+th{color:var(--muted)}
+
+.chat{
+ max-height:340px;
+ overflow:auto;
+ border:1px solid var(--line);
+ border-radius:12px;
+ padding:12px;
+ background:#fbfcfe;
+}
+
+.bubble{
+ padding:10px 12px;
+ border-radius:12px;
+ background:#edf3fa;
+ margin:8px 0;
+ max-width:88%;
+ overflow-wrap:anywhere;
+}
+
+.bubble.mine{
+ background:#e4f4ef;
+ margin-left:auto;
+}
+
+.bubble small{
+ display:block;
+ color:var(--muted);
+ font-size:11px;
+ margin-top:4px;
+}
+
 footer{
-  text-align:center;
-  color:#7b8797;
-  padding:25px;
-  font-size:13px;
+ max-width:1160px;
+ margin:0 auto 25px;
+ padding:0 18px;
+ color:var(--muted);
+ font-size:12px;
+}
+
+@media(max-width:800px){
+ .span-8,.span-7,.span-6,.span-5,.span-4{
+  grid-column:span 12;
+ }
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:520px){
+ header{padding:15px}
+ .stats{gap:9px}
+ .stat-card{padding:12px}
+ .stat-value{font-size:24px}
+ main{margin:18px auto;padding:0 12px 24px}
+ .card{padding:15px}
+ .form-grid{grid-template-columns:1fr}
+ .form-grid .full{grid-column:auto}
+ h1{font-size:23px}
 }
 </style>
 </head>
@@ -85,376 +326,1257 @@ footer{
 <body>
 
 <header>
-  <h1>✚ 康復同行</h1>
-  <p>出院後持續照護平台</p>
-</header>
+ <div class="brand">
+  <div class="logo">✚</div>
+  <div>
+   <strong>康復同行</strong>
+   <small>出院後持續照護平台</small>
+  </div>
+ </div>
 
-<nav>
-  <button onclick="showPage('home',this)" class="active">首頁</button>
-  <button onclick="showPage('tasks',this)">照護任務</button>
-  <button onclick="showPage('records',this)">健康紀錄</button>
-  <button onclick="showPage('alerts',this)">異常回報</button>
-  <button onclick="showPage('messages',this)">雙向訊息</button>
-  <button onclick="showPage('patients',this)">病人管理</button>
-</nav>
+ <div class="header-right">
+  <label for="role">使用身分</label>
+  <select id="role">
+   <option value="patient">病人端</option>
+   <option value="team">醫療團隊端</option>
+  </select>
+ </div>
+</header>
 
 <main>
 
+<div class="welcome">
+ <div>
+  <h1 id="pageTitle">我的照護首頁</h1>
+  <div class="muted" id="pageSubtitle">
+   掌握照護任務、健康紀錄與聯繫資訊
+  </div>
+ </div>
+ <span class="pill good">展示原型・虛構資料</span>
+</div>
+
+<nav id="nav"></nav>
+
 <!-- 首頁 -->
-<section id="home" class="page">
-  <div class="card">
-    <h2>歡迎使用康復同行</h2>
-    <p>協助病人出院後持續掌握照護進度。</p>
-    <p>任務總數：<b id="totalTasks">0</b></p>
-    <p>已完成：<b id="doneTasks">0</b></p>
-    <p>待完成：<b id="pendingTasks">0</b></p>
+<section id="dashboard" class="view">
+
+ <div class="stats">
+
+  <div class="stat-card">
+   <div class="stat-label">任務完成率</div>
+   <div class="stat-value" id="completion">0%</div>
+   <div class="progress">
+    <span id="completionBar" style="width:0%"></span>
+   </div>
   </div>
 
-  <div class="card">
+  <div class="stat-card">
+   <div class="stat-label">待完成任務</div>
+   <div class="stat-value" id="pending">0</div>
+   <div class="stat-note">依照照護計畫更新</div>
+  </div>
+
+  <div class="stat-card">
+   <div class="stat-label">健康紀錄筆數</div>
+   <div class="stat-value" id="logCount">0</div>
+   <div class="stat-note">目前儲存的紀錄</div>
+  </div>
+
+  <div class="stat-card">
+   <div class="stat-label">待查看回報</div>
+   <div class="stat-value" id="openAlerts">0</div>
+   <div class="stat-note">請由照護團隊評估</div>
+  </div>
+
+ </div>
+
+ <div class="grid">
+
+  <div class="card span-7">
+   <div class="row">
     <h2>今日照護任務</h2>
-    <div id="homeTasks"></div>
+    <button class="small secondary" data-go="tasks">查看全部</button>
+   </div>
+   <div id="dashboardTasks"></div>
   </div>
 
-  <div class="card">
-    <h2>重要提醒</h2>
-    <p>請依照醫療團隊提供的照護計畫進行復原。</p>
-    <p>如有緊急不適，請立即尋求醫療協助。</p>
+  <div class="card span-5">
+   <h2>最近健康紀錄</h2>
+   <div id="dashboardLogs"></div>
   </div>
+
+  <div class="card span-12">
+   <h2>使用提醒</h2>
+   <div class="notice">
+    本平台是競賽及教學展示原型，不提供診斷、治療建議或緊急監測。
+    若有緊急不適，請立即聯絡醫療人員或當地緊急服務。
+   </div>
+  </div>
+
+ </div>
 </section>
 
 <!-- 照護任務 -->
-<section id="tasks" class="page hidden">
-  <div class="card">
-    <h2>個人化照護計畫</h2>
+<section id="tasks" class="view hidden">
 
-    <label>任務名稱</label>
-    <input id="taskName" placeholder="輸入照護任務">
+ <div class="card">
 
-    <label>執行時間</label>
-    <input id="taskTime" type="time">
-
-    <label>任務說明</label>
-    <textarea id="taskDesc" placeholder="輸入任務說明"></textarea>
-
-    <button onclick="addTask()">新增任務</button>
+  <div class="row">
+   <h2>個人化照護計畫</h2>
+   <button id="toggleTaskForm">＋ 新增任務</button>
   </div>
 
-  <div class="card">
-    <h2>任務清單</h2>
-    <div id="taskList"></div>
+  <div id="taskForm" class="hidden">
+
+   <div class="form-grid">
+
+    <div>
+     <label>任務名稱</label>
+     <input id="taskName" placeholder="例如：完成今日照護活動">
+    </div>
+
+    <div>
+     <label>預定時間</label>
+     <input id="taskTime" type="time" value="09:00">
+    </div>
+
+    <div class="full">
+     <label>任務說明</label>
+     <input id="taskDesc" placeholder="依醫療團隊提供的計畫填寫">
+    </div>
+
+   </div>
+
+   <div class="actions">
+    <button id="saveTask">儲存任務</button>
+    <button class="ghost" id="cancelTask">取消</button>
+   </div>
+
+   <hr>
+
   </div>
+
+  <div id="taskList"></div>
+
+ </div>
 </section>
 
 <!-- 健康紀錄 -->
-<section id="records" class="page hidden">
-  <div class="card">
-    <h2>每日健康紀錄</h2>
+<section id="records" class="view hidden">
 
-    <label>體溫（°C）</label>
-    <input id="temperature" type="number" step="0.1">
+ <div class="grid">
 
-    <label>心情</label>
-    <select id="mood">
+  <div class="card span-5">
+   <h2>新增每日健康紀錄</h2>
+
+   <div class="form-grid">
+
+    <div>
+     <label>體溫（°C）</label>
+     <input id="temperature" type="number" step="0.1">
+    </div>
+
+    <div>
+     <label>自覺狀態</label>
+     <select id="mood">
       <option>良好</option>
       <option>普通</option>
       <option>不舒服</option>
-    </select>
+     </select>
+    </div>
 
-    <label>疼痛程度（0-10）</label>
-    <input id="pain" type="number" min="0" max="10">
+    <div>
+     <label>疼痛感受（0–10）</label>
+     <input id="pain" type="number" min="0" max="10">
+    </div>
 
-    <label>今日活動情形</label>
-    <textarea id="activity"></textarea>
+    <div>
+     <label>活動情形</label>
+     <select id="activity">
+      <option>依計畫活動</option>
+      <option>活動較少</option>
+      <option>休息為主</option>
+     </select>
+    </div>
 
-    <button onclick="addRecord()">儲存紀錄</button>
+    <div class="full">
+     <label>備註</label>
+     <textarea id="recordNote"
+      placeholder="想讓照護團隊知道的事情"></textarea>
+    </div>
+
+   </div>
+
+   <button id="saveRecord">儲存紀錄</button>
+
   </div>
 
-  <div class="card">
-    <h2>歷史紀錄</h2>
-    <div id="recordList"></div>
+  <div class="card span-7">
+   <h2>歷史健康紀錄</h2>
+   <div id="recordList"></div>
   </div>
+
+ </div>
 </section>
 
 <!-- 異常回報 -->
-<section id="alerts" class="page hidden">
-  <div class="card">
-    <h2>異常狀況與需求回報</h2>
+<section id="alerts" class="view hidden">
 
-    <label>回報類別</label>
-    <select id="alertType">
-      <option>身體不適</option>
-      <option>用藥或照護問題</option>
-      <option>需要聯絡醫療人員</option>
-      <option>其他</option>
-    </select>
+ <div class="grid">
 
-    <label>回報內容</label>
-    <textarea id="alertContent"></textarea>
+  <div class="card span-5">
+   <h2>異常／需求回報</h2>
 
-    <button onclick="addAlert()">提交回報</button>
+   <label>回報類別</label>
+   <select id="alertType">
+    <option>身體不適</option>
+    <option>用藥或照護問題</option>
+    <option>需要聯絡</option>
+    <option>其他</option>
+   </select>
+
+   <label>回報內容</label>
+   <textarea id="alertContent"
+    placeholder="描述遇到的狀況或需要協助的事項"></textarea>
+
+   <button id="submitAlert">提交回報</button>
+
+   <p class="tiny muted">
+    此展示版不會將回報傳送給真實醫療人員。
+   </p>
   </div>
 
-  <div class="card">
-    <h2>回報紀錄</h2>
-    <div id="alertList"></div>
+  <div class="card span-7">
+   <h2>回報紀錄</h2>
+   <div id="alertList"></div>
   </div>
+
+ </div>
 </section>
 
 <!-- 雙向訊息 -->
-<section id="messages" class="page hidden">
-  <div class="card">
-    <h2>病人與醫療團隊訊息</h2>
+<section id="messages" class="view hidden">
 
-    <div id="messageList"></div>
+ <div class="card">
 
-    <label>輸入訊息</label>
-    <textarea id="message"></textarea>
+  <h2>病人與醫療團隊訊息</h2>
 
-    <button onclick="sendMessage()">傳送訊息</button>
+  <div class="chat" id="messageList"></div>
+
+  <label>輸入訊息</label>
+  <textarea id="messageInput" placeholder="輸入展示訊息"></textarea>
+
+  <div class="actions">
+   <button id="sendMessage">傳送訊息</button>
   </div>
+
+  <p class="tiny muted">
+   訊息僅儲存在目前瀏覽器，不會跨裝置傳送。
+  </p>
+
+ </div>
 </section>
 
 <!-- 病人管理 -->
-<section id="patients" class="page hidden">
-  <div class="card">
-    <h2>病人管理</h2>
+<section id="patients" class="view hidden">
 
-    <label>病人代稱</label>
-    <input id="patientName" placeholder="例如：個案 A">
+ <div class="card">
 
-    <label>照護狀態</label>
-    <select id="patientStatus">
+  <div class="row">
+   <h2>病人管理（虛構個案）</h2>
+   <button id="togglePatientForm">＋ 新增個案</button>
+  </div>
+
+  <div id="patientForm" class="hidden">
+
+   <div class="form-grid">
+
+    <div>
+     <label>個案代稱</label>
+     <input id="patientName" placeholder="例如：示範個案 B">
+    </div>
+
+    <div>
+     <label>照護狀態</label>
+     <select id="patientStatus">
       <option>居家照護中</option>
       <option>追蹤中</option>
       <option>已完成</option>
-    </select>
+     </select>
+    </div>
 
-    <button onclick="addPatient()">新增病人</button>
+   </div>
+
+   <div class="actions">
+    <button id="savePatient">儲存個案</button>
+    <button class="ghost" id="cancelPatient">取消</button>
+   </div>
+
+   <hr>
+
   </div>
 
-  <div class="card">
-    <h2>病人清單</h2>
-    <div id="patientList"></div>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>個案代稱</th>
+      <th>照護狀態</th>
+      <th>操作</th>
+     </tr>
+    </thead>
+    <tbody id="patientList"></tbody>
+   </table>
   </div>
+
+ </div>
+</section>
+
+<!-- 數據分析 -->
+<section id="analytics" class="view hidden">
+
+ <div class="grid">
+
+  <div class="card span-6">
+   <h2>照護任務統計</h2>
+   <div id="taskAnalytics"></div>
+  </div>
+
+  <div class="card span-6">
+   <h2>健康紀錄摘要</h2>
+   <div id="recordAnalytics"></div>
+  </div>
+
+  <div class="card span-12">
+   <h2>資料管理</h2>
+
+   <p class="muted tiny">
+    可匯出目前瀏覽器內的展示資料，
+    或匯入先前匯出的 JSON 備份。
+   </p>
+
+   <div class="actions">
+    <button id="exportData">匯出資料備份</button>
+
+    <label class="ghost"
+     style="display:inline-flex;padding:9px 12px;border:1px solid #e4eaf2;border-radius:10px;cursor:pointer;color:#2875c7">
+     匯入 JSON 備份
+     <input id="importData" type="file"
+      accept="application/json,.json" hidden>
+    </label>
+
+    <button class="danger" id="resetData">重設展示資料</button>
+   </div>
+
+  </div>
+
+ </div>
 </section>
 
 </main>
 
 <footer>
-  康復同行｜出院後持續照護平台<br>
-  教學與競賽展示原型，非正式醫療系統
+ 康復同行｜出院後持續照護平台<br>
+ 單機展示版。請勿輸入真實病患個資。
 </footer>
 
 <script>
 
-// 儲存資料
-let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
-let records = JSON.parse(localStorage.getItem("records") || "[]");
-let alerts = JSON.parse(localStorage.getItem("alerts") || "[]");
-let messages = JSON.parse(localStorage.getItem("messages") || "[]");
-let patients = JSON.parse(localStorage.getItem("patients") || "[]");
+"use strict";
 
-// 頁面切換
-function showPage(id,btn){
-  document.querySelectorAll(".page").forEach(p=>{
-    p.classList.add("hidden");
-  });
+// =============================
+// 1. 資料初始化
+// =============================
 
-  document.getElementById(id).classList.remove("hidden");
+const $ = id => document.getElementById(id);
 
-  document.querySelectorAll("nav button").forEach(b=>{
-    b.classList.remove("active");
-  });
+const STORE_KEY = "rehab_companion_best_v1";
 
-  btn.classList.add("active");
+const starterData = () => ({
+ tasks:[
+  {
+   id:1,
+   name:"查看個人照護計畫",
+   time:"09:00",
+   desc:"依照醫療團隊提供的計畫確認今日安排。",
+   done:false
+  },
+  {
+   id:2,
+   name:"填寫每日健康紀錄",
+   time:"18:00",
+   desc:"記錄自覺狀態與今日活動情形。",
+   done:false
+  }
+ ],
+ records:[],
+ alerts:[],
+ messages:[
+  {
+   id:1,
+   from:"照護團隊（示範）",
+   text:"歡迎使用康復同行展示版。",
+   time:new Date().toLocaleString("zh-TW")
+  }
+ ],
+ patients:[
+  {
+   id:1,
+   name:"示範個案 A",
+   status:"居家照護中"
+  }
+ ]
+});
+
+function loadData(){
+
+ try{
+
+  const raw=localStorage.getItem(STORE_KEY);
+
+  if(!raw)return starterData();
+
+  const d=JSON.parse(raw);
+
+  if(
+   !d ||
+   !Array.isArray(d.tasks) ||
+   !Array.isArray(d.records) ||
+   !Array.isArray(d.alerts) ||
+   !Array.isArray(d.messages) ||
+   !Array.isArray(d.patients)
+  ){
+   return starterData();
+  }
+
+  return d;
+
+ }catch(e){
+
+  return starterData();
+
+ }
+
 }
 
-// HTML安全顯示
-function safe(text){
-  return String(text ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
-  }[c]));
+let data=loadData();
+
+let role="patient";
+
+let currentPage="dashboard";
+
+
+// =============================
+// 2. 工具函式
+// =============================
+
+function persist(){
+
+ localStorage.setItem(
+  STORE_KEY,
+  JSON.stringify(data)
+ );
+
+ render();
+
 }
 
-// 儲存任務
-function addTask(){
-  const name=document.getElementById("taskName").value.trim();
-  if(!name)return alert("請輸入任務名稱");
+function esc(value){
 
-  tasks.push({
-    name,
-    time:document.getElementById("taskTime").value,
-    desc:document.getElementById("taskDesc").value,
-    done:false
-  });
+ return String(value??"").replace(
+  /[&<>"']/g,
+  c=>({
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  }[c])
+ );
 
-  saveAll();
-  document.getElementById("taskName").value="";
-  document.getElementById("taskDesc").value="";
 }
 
-// 完成任務
-function finishTask(index){
-  tasks[index].done=!tasks[index].done;
-  saveAll();
+function stamp(){
+
+ return new Date().toLocaleString("zh-TW");
+
 }
 
-// 顯示任務
-function renderTasks(){
-  let html="";
 
-  tasks.forEach((t,i)=>{
-    html+=`
-      <div class="item">
-        <b>${safe(t.name)}</b>
-        <p>${safe(t.time)} ${safe(t.desc)}</p>
-        <span class="tag">${t.done?"已完成":"待完成"}</span>
-        <button onclick="finishTask(${i})">
-          ${t.done?"取消完成":"完成任務"}
+// =============================
+// 3. 頁面切換
+// =============================
+
+const patientTabs=[
+ ["dashboard","首頁"],
+ ["tasks","照護任務"],
+ ["records","健康紀錄"],
+ ["alerts","需求回報"],
+ ["messages","雙向訊息"]
+];
+
+const teamTabs=[
+ ["dashboard","照護總覽"],
+ ["patients","病人管理"],
+ ["tasks","照護計畫"],
+ ["alerts","回報管理"],
+ ["messages","訊息"],
+ ["analytics","數據分析"]
+];
+
+function setPage(page){
+
+ currentPage=page;
+
+ render();
+
+}
+
+function renderNav(){
+
+ const tabs=role==="team"
+  ?teamTabs
+  :patientTabs;
+
+ $("nav").innerHTML=tabs.map(
+  ([id,label])=>`
+   <button class="tab ${
+    currentPage===id?"active":""
+   }" data-page="${id}">
+    ${label}
+   </button>
+  `
+ ).join("");
+
+ document.querySelectorAll("[data-page]").forEach(
+  b=>b.addEventListener(
+   "click",
+   ()=>setPage(b.dataset.page)
+  )
+ );
+
+ document.querySelectorAll("[data-go]").forEach(
+  b=>b.addEventListener(
+   "click",
+   ()=>setPage(b.dataset.go)
+  )
+ );
+
+}
+
+
+// =============================
+// 4. 任務畫面
+// =============================
+
+function taskRow(t){
+
+ return `
+  <div class="item">
+
+   <div class="row">
+
+    <div>
+     <div class="item-title">
+      ${esc(t.name)}
+     </div>
+
+     <div class="item-meta">
+      ${esc(t.time||"未設定時間")}
+      · ${esc(t.desc||"")}
+     </div>
+    </div>
+
+    <div class="actions" style="margin:0">
+
+     <span class="pill ${
+      t.done?"good":"warn"
+     }">
+      ${t.done?"已完成":"待完成"}
+     </span>
+
+     <button
+      class="small ${t.done?"secondary":""}"
+      data-task="${t.id}">
+      ${t.done?"取消完成":"標記完成"}
+     </button>
+
+    </div>
+
+   </div>
+
+  </div>
+ `;
+
+}
+
+
+// =============================
+// 5. 健康紀錄畫面
+// =============================
+
+function recordRow(r){
+
+ return `
+  <div class="item">
+
+   <div class="item-title">
+    ${esc(r.time)}
+   </div>
+
+   <div class="item-meta">
+    體溫：
+    ${r.temperature
+     ?esc(r.temperature)+" °C"
+     :"未填"}
+    · 自覺狀態：
+    ${esc(r.mood)}
+    · 疼痛感受：
+    ${
+     r.pain!==""&&r.pain!=null
+     ?esc(r.pain)+"/10"
+     :"未填"
+    }
+   </div>
+
+   <div class="item-meta">
+    活動：
+    ${esc(r.activity)}
+    ${
+     r.note
+     ?" · 備註："+esc(r.note)
+     :""
+    }
+   </div>
+
+  </div>
+ `;
+
+}
+
+
+// =============================
+// 6. 主要畫面更新
+// =============================
+
+function render(){
+
+ renderNav();
+
+ document.querySelectorAll(".view").forEach(
+  v=>v.classList.toggle(
+   "hidden",
+   v.id!==currentPage
+  )
+ );
+
+ const titles={
+  dashboard:role==="team"
+   ?"照護總覽"
+   :"我的照護首頁",
+  tasks:"個人化照護計畫",
+  records:"每日健康紀錄",
+  alerts:"異常與需求回報",
+  messages:"雙向訊息",
+  patients:"病人管理",
+  analytics:"照護數據分析"
+ };
+
+ $("pageTitle").textContent=
+  titles[currentPage]||"康復同行";
+
+ $("pageSubtitle").textContent=
+  role==="team"
+  ?"醫療團隊展示介面｜資料需由專業人員判讀"
+  :"掌握照護任務、健康紀錄與聯繫資訊";
+
+ const done=data.tasks.filter(
+  t=>t.done
+ ).length;
+
+ const total=data.tasks.length;
+
+ const rate=total
+  ?Math.round(done/total*100)
+  :0;
+
+ $("completion").textContent=rate+"%";
+
+ $("completionBar").style.width=
+  rate+"%";
+
+ $("pending").textContent=
+  total-done;
+
+ $("logCount").textContent=
+  data.records.length;
+
+ $("openAlerts").textContent=
+  data.alerts.filter(
+   a=>!a.closed
+  ).length;
+
+
+ // 首頁任務
+
+ $("dashboardTasks").innerHTML=
+  data.tasks.length
+  ?data.tasks.slice(0,4).map(taskRow).join("")
+  :'<div class="empty">目前沒有照護任務</div>';
+
+
+ // 最新健康紀錄
+
+ $("dashboardLogs").innerHTML=
+  data.records.length
+  ?recordRow(
+    data.records[data.records.length-1]
+   )
+  :'<div class="empty">尚無健康紀錄</div>';
+
+
+ // 任務清單
+
+ $("taskList").innerHTML=
+  data.tasks.length
+  ?data.tasks.map(taskRow).join("")
+  :'<div class="empty">尚未建立任務</div>';
+
+
+ // 健康紀錄
+
+ $("recordList").innerHTML=
+  data.records.length
+  ?data.records.slice().reverse().map(recordRow).join("")
+  :'<div class="empty">尚無健康紀錄</div>';
+
+
+ // 異常回報
+
+ $("alertList").innerHTML=
+  data.alerts.length
+  ?data.alerts.slice().reverse().map(
+   a=>`
+    <div class="item">
+
+     <div class="row">
+      <b>${esc(a.type)}</b>
+
+      <span class="pill ${
+       a.closed?"good":"warn"
+      }">
+       ${a.closed?"已標記處理":"待查看"}
+      </span>
+     </div>
+
+     <div>${esc(a.content)}</div>
+
+     <div class="item-meta">
+      ${esc(a.time)}
+     </div>
+
+     ${
+      role==="team"&&!a.closed
+      ?`
+       <div class="actions">
+        <button class="small secondary"
+         data-close="${a.id}">
+         標記已查看
         </button>
-      </div>
-    `;
-  });
+       </div>
+      `
+      :""
+     }
 
-  document.getElementById("taskList").innerHTML=html;
-  document.getElementById("homeTasks").innerHTML=html;
+    </div>
+   `
+  ).join("")
+  :'<div class="empty">目前沒有回報</div>';
 
-  document.getElementById("totalTasks").textContent=tasks.length;
-  document.getElementById("doneTasks").textContent=
-    tasks.filter(t=>t.done).length;
-  document.getElementById("pendingTasks").textContent=
-    tasks.filter(t=>!t.done).length;
+
+ // 訊息
+
+ $("messageList").innerHTML=
+  data.messages.map(
+   m=>`
+    <div class="bubble ${
+     m.from.includes("病人")
+     ?"mine"
+     :""
+    }">
+
+     <b>${esc(m.from)}</b>
+
+     <div>${esc(m.text)}</div>
+
+     <small>${esc(m.time)}</small>
+
+    </div>
+   `
+  ).join("");
+
+
+ // 病人管理
+
+ $("patientList").innerHTML=
+  data.patients.map(
+   p=>`
+    <tr>
+     <td>${esc(p.name)}</td>
+
+     <td>
+      <span class="pill">
+       ${esc(p.status)}
+      </span>
+     </td>
+
+     <td>
+      <button
+       class="small danger"
+       data-delete-patient="${p.id}">
+       刪除
+      </button>
+     </td>
+    </tr>
+   `
+  ).join("")
+  ||'<tr><td colspan="3">尚無個案</td></tr>';
+
+
+ // 數據分析
+
+ $("taskAnalytics").innerHTML=`
+  <p>任務總數：<b>${total}</b></p>
+  <p>已完成：<b>${done}</b></p>
+  <p>待完成：<b>${total-done}</b></p>
+
+  <div class="progress">
+   <span style="width:${rate}%"></span>
+  </div>
+
+  <p class="tiny muted">
+   任務完成率 ${rate}%
+  </p>
+ `;
+
+ $("recordAnalytics").innerHTML=`
+  <p>健康紀錄：
+   <b>${data.records.length}</b> 筆
+  </p>
+
+  <p>回報總數：
+   <b>${data.alerts.length}</b> 筆
+  </p>
+
+  <p>待查看回報：
+   <b>${
+    data.alerts.filter(a=>!a.closed).length
+   }</b> 筆
+  </p>
+
+  <p>個案數：
+   <b>${data.patients.length}</b>
+  </p>
+ `;
+
+
+ // 任務按鈕
+
+ document.querySelectorAll("[data-task]").forEach(
+  b=>b.addEventListener(
+   "click",
+   ()=>{
+    const t=data.tasks.find(
+     x=>x.id==b.dataset.task
+    );
+
+    if(t){
+     t.done=!t.done;
+     persist();
+    }
+   }
+  )
+ );
+
+
+ // 回報處理
+
+ document.querySelectorAll("[data-close]").forEach(
+  b=>b.addEventListener(
+   "click",
+   ()=>{
+    const a=data.alerts.find(
+     x=>x.id==b.dataset.close
+    );
+
+    if(a){
+     a.closed=true;
+     persist();
+    }
+   }
+  )
+ );
+
+
+ // 刪除個案
+
+ document.querySelectorAll("[data-delete-patient]").forEach(
+  b=>b.addEventListener(
+   "click",
+   ()=>{
+    if(confirm("確定刪除此展示個案？")){
+
+     data.patients=data.patients.filter(
+      p=>p.id!=b.dataset.deletePatient
+     );
+
+     persist();
+
+    }
+   }
+  )
+ );
+
 }
 
-// 新增健康紀錄
-function addRecord(){
-  records.push({
-    time:new Date().toLocaleString(),
-    temperature:document.getElementById("temperature").value,
-    mood:document.getElementById("mood").value,
-    pain:document.getElementById("pain").value,
-    activity:document.getElementById("activity").value
-  });
 
-  saveAll();
-  alert("健康紀錄已儲存");
-}
+// =============================
+// 7. 身分切換
+// =============================
 
-// 顯示健康紀錄
-function renderRecords(){
-  document.getElementById("recordList").innerHTML=
-    records.map(r=>`
-      <div class="item">
-        <b>${safe(r.time)}</b>
-        <p>體溫：${safe(r.temperature)} °C</p>
-        <p>心情：${safe(r.mood)}</p>
-        <p>疼痛程度：${safe(r.pain)}</p>
-        <p>活動：${safe(r.activity)}</p>
-      </div>
-    `).reverse().join("");
-}
+$("role").addEventListener(
+ "change",
+ e=>{
+  role=e.target.value;
+  currentPage="dashboard";
+  render();
+ }
+);
 
-// 異常回報
-function addAlert(){
-  const content=document.getElementById("alertContent").value.trim();
-  if(!content)return alert("請輸入回報內容");
 
-  alerts.push({
-    type:document.getElementById("alertType").value,
-    content,
-    time:new Date().toLocaleString()
-  });
+// =============================
+// 8. 新增照護任務
+// =============================
 
-  saveAll();
-  alert("回報已儲存");
-}
+$("toggleTaskForm").onclick=()=>{
 
-// 顯示回報
-function renderAlerts(){
-  document.getElementById("alertList").innerHTML=
-    alerts.map(a=>`
-      <div class="item">
-        <b>${safe(a.type)}</b>
-        <p>${safe(a.content)}</p>
-        <small>${safe(a.time)}</small>
-      </div>
-    `).reverse().join("");
-}
+ $("taskForm").classList.toggle("hidden");
 
-// 傳送訊息
-function sendMessage(){
-  const content=document.getElementById("message").value.trim();
-  if(!content)return;
+};
 
-  messages.push({
-    content,
-    time:new Date().toLocaleString()
-  });
+$("cancelTask").onclick=()=>{
 
-  saveAll();
-  document.getElementById("message").value="";
-}
+ $("taskForm").classList.add("hidden");
 
-// 顯示訊息
-function renderMessages(){
-  document.getElementById("messageList").innerHTML=
-    messages.map(m=>`
-      <div class="item">
-        <p>${safe(m.content)}</p>
-        <small>${safe(m.time)}</small>
-      </div>
-    `).join("");
-}
+};
 
-// 新增病人
-function addPatient(){
-  const name=document.getElementById("patientName").value.trim();
-  if(!name)return alert("請輸入病人代稱");
+$("saveTask").onclick=()=>{
 
-  patients.push({
-    name,
-    status:document.getElementById("patientStatus").value
-  });
+ const name=$("taskName").value.trim();
 
-  saveAll();
-  document.getElementById("patientName").value="";
-}
+ if(!name){
+  return alert("請輸入任務名稱。");
+ }
 
-// 顯示病人
-function renderPatients(){
-  document.getElementById("patientList").innerHTML=
-    patients.map(p=>`
-      <div class="item">
-        <b>${safe(p.name)}</b>
-        <span class="tag">${safe(p.status)}</span>
-      </div>
-    `).join("");
-}
+ data.tasks.push({
+  id:Date.now(),
+  name,
+  time:$("taskTime").value,
+  desc:$("taskDesc").value.trim(),
+  done:false
+ });
 
-// 儲存所有資料
-function saveAll(){
-  localStorage.setItem("tasks",JSON.stringify(tasks));
-  localStorage.setItem("records",JSON.stringify(records));
-  localStorage.setItem("alerts",JSON.stringify(alerts));
-  localStorage.setItem("messages",JSON.stringify(messages));
-  localStorage.setItem("patients",JSON.stringify(patients));
+ $("taskName").value="";
+ $("taskDesc").value="";
 
-  renderAll();
-}
+ $("taskForm").classList.add("hidden");
 
-// 更新畫面
-function renderAll(){
-  renderTasks();
-  renderRecords();
-  renderAlerts();
-  renderMessages();
-  renderPatients();
-}
+ persist();
 
-// 初始化
-renderAll();
+};
+
+
+// =============================
+// 9. 新增健康紀錄
+// =============================
+
+$("saveRecord").onclick=()=>{
+
+ const temperature=
+  $("temperature").value.trim();
+
+ const pain=
+  $("pain").value.trim();
+
+ if(
+  temperature &&
+  (
+   !Number.isFinite(Number(temperature)) ||
+   Number(temperature)<25 ||
+   Number(temperature)>45
+  )
+ ){
+  return alert("請確認體溫輸入格式。");
+ }
+
+ if(
+  pain &&
+  (Number(pain)<0||Number(pain)>10)
+ ){
+  return alert("疼痛感受請填寫 0 至 10。");
+ }
+
+ data.records.push({
+
+  id:Date.now(),
+
+  time:stamp(),
+
+  temperature,
+
+  mood:$("mood").value,
+
+  pain,
+
+  activity:$("activity").value,
+
+  note:$("recordNote").value.trim()
+
+ });
+
+ $("temperature").value="";
+ $("pain").value="";
+ $("recordNote").value="";
+
+ persist();
+
+ alert("紀錄已儲存在此瀏覽器。");
+
+};
+
+
+// =============================
+// 10. 異常回報
+// =============================
+
+$("submitAlert").onclick=()=>{
+
+ const content=
+  $("alertContent").value.trim();
+
+ if(!content){
+  return alert("請輸入回報內容。");
+ }
+
+ data.alerts.push({
+
+  id:Date.now(),
+
+  type:$("alertType").value,
+
+  content,
+
+  time:stamp(),
+
+  closed:false
+
+ });
+
+ $("alertContent").value="";
+
+ persist();
+
+ alert(
+  "回報已加入展示清單；此版本不會通知真實醫療人員。"
+ );
+
+};
+
+
+// =============================
+// 11. 雙向訊息
+// =============================
+
+$("sendMessage").onclick=()=>{
+
+ const text=
+  $("messageInput").value.trim();
+
+ if(!text)return;
+
+ data.messages.push({
+
+  id:Date.now(),
+
+  from:role==="team"
+   ?"照護團隊（展示）"
+   :"病人（展示）",
+
+  text,
+
+  time:stamp()
+
+ });
+
+ $("messageInput").value="";
+
+ persist();
+
+};
+
+
+// =============================
+// 12. 病人管理
+// =============================
+
+$("togglePatientForm").onclick=()=>{
+
+ $("patientForm").classList.toggle("hidden");
+
+};
+
+$("cancelPatient").onclick=()=>{
+
+ $("patientForm").classList.add("hidden");
+
+};
+
+$("savePatient").onclick=()=>{
+
+ const name=
+  $("patientName").value.trim();
+
+ if(!name){
+  return alert("請輸入個案代稱。");
+ }
+
+ data.patients.push({
+
+  id:Date.now(),
+
+  name,
+
+  status:$("patientStatus").value
+
+ });
+
+ $("patientName").value="";
+
+ $("patientForm").classList.add("hidden");
+
+ persist();
+
+};
+
+
+// =============================
+// 13. 匯出資料
+// =============================
+
+$("exportData").onclick=()=>{
+
+ const blob=new Blob(
+  [JSON.stringify(data,null,2)],
+  {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(blob);
+
+ const a=document.createElement("a");
+
+ a.href=url;
+
+ a.download="rehab-companion-backup.json";
+
+ a.click();
+
+ URL.revokeObjectURL(url);
+
+};
+
+
+// =============================
+// 14. 匯入資料
+// =============================
+
+$("importData").onchange=async e=>{
+
+ const file=e.target.files[0];
+
+ if(!file)return;
+
+ try{
+
+  const parsed=JSON.parse(
+   await file.text()
+  );
+
+  const keys=[
+   "tasks",
+   "records",
+   "alerts",
+   "messages",
+   "patients"
+  ];
+
+  if(
+   !parsed ||
+   !keys.every(k=>Array.isArray(parsed[k]))
+  ){
+   throw new Error("格式不正確");
+  }
+
+  if(!confirm(
+   "匯入會取代目前展示資料，確定繼續？"
+  )){
+   return;
+  }
+
+  data=parsed;
+
+  persist();
+
+  alert("資料匯入完成。");
+
+ }catch(err){
+
+  alert("匯入失敗，請確認 JSON 備份檔格式。");
+
+ }
+
+ e.target.value="";
+
+};
+
+
+// =============================
+// 15. 重設資料
+// =============================
+
+$("resetData").onclick=()=>{
+
+ if(!confirm(
+  "確定重設所有展示資料？此操作無法復原。"
+ )){
+  return;
+ }
+
+ data=starterData();
+
+ persist();
+
+ alert("展示資料已重設。");
+
+};
+
+
+// =============================
+// 16. 初始化
+// =============================
+
+render();
 
 </script>
+
 </body>
 </html>
